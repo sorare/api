@@ -1,20 +1,19 @@
 const { GraphQLClient, gql } = require('graphql-request');
-const { signLimitOrder } = require('@sorare/crypto');
 const crypto = require('crypto');
 const yargs = require('yargs');
 
-import {
+const {
   authorizationRequestFragment,
   buildApprovals,
-} from '../authorizations';
+} = require('./authorizations');
 
 const { auctionId, token, privateKey, jwtAud } = yargs
   .command(
-    'bidAuctionWithEth',
+    'bidAuction',
     'Make the minimum next bid on an english auction.'
   )
   .option('auctionId', {
-    description: 'The auction id.',
+    description: 'The auction id, without the EnglishAuction: prefix.',
     type: 'string',
     required: true,
   })
@@ -84,7 +83,7 @@ const Bid = gql`
 
 async function main() {
   const graphQLClient = new GraphQLClient(
-    'https://api.sorare.dev/graphql',
+    'https://api.sorare.com/graphql',
     {
       headers: {
         Authorization: `Bearer ${token}`,
@@ -105,7 +104,7 @@ async function main() {
   console.log('Minimum next bid is', bidAmountInWei, 'wei');
 
   const prepareBidInput = {
-    englishAuctionId: auctionId,
+    auctionId: `EnglishAuction:${auctionId}`,
     amount: bidAmountInWei,
     settlementInfo: {
       currency: 'WEI',

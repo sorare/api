@@ -4,6 +4,24 @@ All notable changes to the Sorare GraphQL API will be documented in this file. W
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## 2026-12-14
+
+Documentation only, no API change.
+
+Several README snippets and examples no longer matched the schema. Every GraphQL operation in the README and in `examples/` now validates against `https://api.sorare.com/graphql/schema`:
+
+* The bid mutation is `bid(input:)` returning `tokenBid`, not `tokenBid(input:)` returning `bid`. The `prepareBid` snippet spreads `AuthorizationRequestFragment` directly on `authorizations`.
+* Fetching MLB and NBA cards uses the `anyCards(slugs:)` root query; there is no `cards` root query. NBA prices read `amounts { wei eurCents gbpCents usdCents }`.
+* `MonetaryAmount` exposes `eurCents`, `usdCents` and `gbpCents`, not `eur`, `usd` and `gbp`. `TokenBid` exposes `userBidder`, not `bidder`.
+* `anyCardWasUpdated` returns `{ card eventType }`. Its filters are `sports` (not `sport`) and `events`. The Python websocket snippet subscribed to `aCardWasUpdated`, which does not exist.
+* `AuthorizationRequestFragment` aliases the Mangopay `amount` to `fiatAmount`: it is an `Int` there and a `CryptocurrencyAmount` on StarkEx transfers, and the API rejects a selection mixing both under one name. `buildApprovals` maps it back before signing.
+* `buildApprovals` now takes `(privateKey, authorizations)`, as every caller already passed it; the private key was previously undefined.
+* The examples mixed `require` with `import`/`export` and imported `../authorizations`, so none of the marketplace examples loaded. They are CommonJS throughout and import `./authorizations`.
+* `bidAuction.js` targeted `api.sorare.dev` and sent `englishAuctionId`; it targets `api.sorare.com` and sends the `EnglishAuction:`-prefixed `auctionId` that `prepareBid` expects.
+* `listEnglishAuctions.js`, `subscribeAllCardUpdates.js` (`bundledAuctionWasUpdated` is now `tokenAuctionWasUpdated`), `subscribe_all_card_updates.py` and `gql_query_all_cards.py` (`allCards` is now `anyCards`) query existing fields.
+* The Python bcrypt snippet encodes the password and salt, which `bcrypt.hashpw` requires.
+* Links to the non-existent `bidAuctionWithEth.js` and `getBaseballCard.js` now point to `bidAuction.js` and `getCard.js`.
+
 ## 2026-08-19
 
 Documentation only, no API change.

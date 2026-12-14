@@ -5,24 +5,22 @@ const ListLast10EnglishAuctions = gql`
     tokens {
       liveAuctions(last: 10) {
         nodes {
-          slug
+          id
           currentPrice
           endDate
           bestBid {
             amounts {
               wei
             }
-            bidder {
-              ... on User {
-                nickname
-              }
+            userBidder {
+              nickname
             }
           }
           minNextBid
           anyCards {
             slug
             name
-            rarity
+            rarityTyped
           }
         }
       }
@@ -39,7 +37,7 @@ async function main() {
   });
 
   const data = await graphQLClient.request(ListLast10EnglishAuctions);
-  data["transferMarket"]["englishAuctions"]["nodes"].forEach((auction) => {
+  data["tokens"]["liveAuctions"]["nodes"].forEach((auction) => {
     console.log(auction);
   });
 }

@@ -1,12 +1,11 @@
 const { GraphQLClient, gql } = require('graphql-request');
-const { signLimitOrder } = require('@sorare/crypto');
 const crypto = require('crypto');
 const yargs = require('yargs');
 
-import {
+const {
   authorizationRequestFragment,
   buildApprovals,
-} from '../authorizations';
+} = require('./authorizations');
 
 const { offerId, token, jwtAud, privateKey } = yargs
   .command('acceptSingleSaleOffer', 'Accept a single sale offer.')

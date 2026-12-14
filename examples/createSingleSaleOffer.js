@@ -1,12 +1,11 @@
 const { GraphQLClient, gql } = require('graphql-request');
-const { signAuthorizationRequest } = require('@sorare/crypto');
 const crypto = require('crypto');
 const yargs = require('yargs');
 
-import {
+const {
   authorizationRequestFragment,
   buildApprovals,
-} from '../authorizations';
+} = require('./authorizations');
 
 const {
   sendAssetId,

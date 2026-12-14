@@ -7,7 +7,7 @@ const cable = new ActionCable({
   }
 });
 
-cable.subscribe('anyCardWasUpdated(rarities: [limited, rare, super_rare, unique]) { slug }', {
+cable.subscribe('anyCardWasUpdated(rarities: [limited, rare, super_rare, unique]) { card { slug } eventType }', {
   connected() {
     console.log("connected");
   },
@@ -29,18 +29,18 @@ cable.subscribe('anyCardWasUpdated(rarities: [limited, rare, super_rare, unique]
     if (!anyCardWasUpdated) {
       return;
     }
-    const { slug } = anyCardWasUpdated;
-    console.log('a card was updated', slug);
+    const { card, eventType } = anyCardWasUpdated;
+    console.log('a card was updated', card.slug, eventType);
   }
 });
 
-cable.subscribe('bundledAuctionWasUpdated { id }', {
+cable.subscribe('tokenAuctionWasUpdated { id }', {
   received(data) {
-    const bundledAuctionWasUpdated = data?.result?.data?.bundledAuctionWasUpdated;
-    if (!bundledAuctionWasUpdated) {
+    const tokenAuctionWasUpdated = data?.result?.data?.tokenAuctionWasUpdated;
+    if (!tokenAuctionWasUpdated) {
       return;
     }
-    const { id } = bundledAuctionWasUpdated;
-    console.log('a bundled auction was updated', id);
+    const { id } = tokenAuctionWasUpdated;
+    console.log('an auction was updated', id);
   }
 });

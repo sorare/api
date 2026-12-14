@@ -7,9 +7,9 @@ const GetBestBid = gql`
         bestBid {
           amounts {
             wei
-            eur
-            gbp
-            usd
+            eurCents
+            gbpCents
+            usdCents
           }
         }
       }

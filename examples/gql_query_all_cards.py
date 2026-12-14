@@ -18,21 +18,23 @@ async def main():
 
         query = gql(
             """
-            query getAllCards {
-                allCards {
-                    nodes {
-                        name
-                        age
-                    }
+            query getCards($slugs: [String!]) {
+                anyCards(slugs: $slugs) {
+                    name
+                    seasonYear
+                    rarityTyped
                 }
             }
         """
         )
 
-        result = await session.execute(query)
+        result = await session.execute(
+            query,
+            variable_values={"slugs": ["aaron-judge-19920426-2022-unique-1"]},
+        )
 
-        for card in result["allCards"]["nodes"]:
-            print(f"  Age: {card['age']}, Name: {card['name']}")
+        for card in result["anyCards"]:
+            print(f"  {card['name']} ({card['seasonYear']}, {card['rarityTyped']})")
 
 
 asyncio.run(main())

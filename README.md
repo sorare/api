@@ -62,7 +62,7 @@ hashed_password = BCrypt::Engine.hash_secret(password, salt)
 ```python
 import bcrypt
 
-hashed_password = bcrypt.hashpw(password, salt)
+hashed_password = bcrypt.hashpw(password.encode(), salt.encode()).decode()
 ```
 
 Please also make sure to set the `content-type` HTTP header to `application/json`.
@@ -523,10 +523,8 @@ query ListLast10EnglishAuctions {
         endDate
         bestBid {
           amounts { wei }
-          bidder {
-            ... on User {
-              nickname
-            }
+          userBidder {
+            nickname
           }
         }
         minNextBid
@@ -556,7 +554,7 @@ To make a bid on an auction, you need:
 
 Here are the steps required to bid:
 
-1. Retrieve the current `exchangeRatedId` using the `config` query:
+1. Retrieve the current `exchangeRateId` using the `config` query:
 
 ```gql
 query ConfigQuery {
@@ -586,10 +584,10 @@ const prepareBidInput = {
 mutation PrepareBid($input: prepareBidInput!) {
   prepareBid(input: $input) {
     authorizations {
-      fingerprint
-      request {
-        ...AuthorizationRequestFragment
-      }
+      ...AuthorizationRequestFragment
+    }
+    errors {
+      message
     }
   }
 }
@@ -624,8 +622,8 @@ Note that the `clientMutationId` is using a random ID.
 
 ```gql
 mutation Bid($input: bidInput!) {
-  tokenBid(input: $input) {
-    bid {
+  bid(input: $input) {
+    tokenBid {
       id
     }
     errors {
@@ -635,7 +633,7 @@ mutation Bid($input: bidInput!) {
 }
 ```
 
-A JavaScript code sample is available in [examples/bidAuctionWithEth.js](./examples/bidAuctionWithEth.js).
+A JavaScript code sample is available in [examples/bidAuction.js](./examples/bidAuction.js).
 
 ## Creating offers
 
@@ -779,7 +777,7 @@ To accept a Direct or Single Sale offer, you need:
 
 Here are the steps required to accept an offer:
 
-1. Retrieve the current `exchangeRatedId` using the `config` query:
+1. Retrieve the current `exchangeRateId` using the `config` query:
 
 ```gql
 query ConfigQuery {
@@ -868,14 +866,14 @@ const slugs = [slug1, slug2];
 
 ```gql
 query GetBaseballCardBySlugs($slugs: [String!]) {
-  cards(slugs: $slugs) {
+  anyCards(slugs: $slugs) {
     assetId
     slug
     rarityTyped
-    season
+    seasonYear
     serialNumber
-    positions
-    team {
+    anyPositions
+    anyTeam {
       name
     }
     anyPlayer {
@@ -885,7 +883,7 @@ query GetBaseballCardBySlugs($slugs: [String!]) {
 }
 ```
 
-A working JavaScript code sample is available in [examples/getBaseballCard.js](./examples/getBaseballCard.js).
+A working JavaScript code sample is available in [examples/getCard.js](./examples/getCard.js).
 
 ## Fetching the price of an NBA card
 
@@ -895,11 +893,15 @@ const slugs = [slug1, slug2];
 
 ```gql
 query GetNBACardsPrices($slugs: [String!]!) {
-  cards(slugs: $slugs)
+  anyCards(slugs: $slugs) {
     latestEnglishAuction {
       bestBid {
-        amount
-        amountInFiat { eur gbp usd }
+        amounts {
+          wei
+          eurCents
+          gbpCents
+          usdCents
+        }
       }
     }
   }
@@ -912,7 +914,7 @@ A working JavaScript code sample is available in [examples/getNBACardPrice.js](.
 
 The Sorare API provides different GraphQL events to subscribe to:
 
-- `anyCardWasUpdated`: triggers every time a card is updated. This can be filtered using the following arguments: `ages`, `cardEditions`, `playerSlugs`, `positions`, `owned`, `rarities`, `seasonStartYears`, `serialNumbers`, `shirtNumbers`, `slugs`, `sport`
+- `anyCardWasUpdated`: triggers every time a card is updated. It returns the updated `card` and the `eventType` that triggered the update. This can be filtered using the following arguments: `ages`, `cardEditions`, `events`, `owned`, `playerSlugs`, `positions`, `rarities`, `seasonStartYears`, `serialNumbers`, `shirtNumbers`, `slugs`, `sports`
 - `currentUserWasUpdated`: scoped to the current user, triggers every time the current user is updated (only works when authenticated)
 - `gameWasUpdated`: triggers every time a game is updated
 - `tokenAuctionWasUpdated`: triggers every time an auction is updated (`football`, `baseball` & `nba` collections)
@@ -924,7 +926,7 @@ Sorare's GraphQL subscriptions are implemented through websockets with the `acti
 
 ### JavaScript
 
-In order to ease the websocket + `actioncable-v1-json` sub-protocoal usage outside of a Ruby on Rails environment, you can use the TypeScript/JavaScript package [`@sorare/actioncable`](https://github.com/sorare/actioncable):
+In order to ease the websocket + `actioncable-v1-json` sub-protocol usage outside of a Ruby on Rails environment, you can use the TypeScript/JavaScript package [`@sorare/actioncable`](https://github.com/sorare/actioncable):
 
 ```bash
 $ yarn add @sorare/actioncable
@@ -940,7 +942,7 @@ const cable = new ActionCable({
   },
 });
 
-cable.subscribe('anyCardWasUpdated { slug }', {
+cable.subscribe('anyCardWasUpdated { card { slug } eventType }', {
   connected() {
     console.log('connected');
   },
@@ -958,8 +960,8 @@ cable.subscribe('anyCardWasUpdated { slug }', {
     if (!anyCardWasUpdated) {
       return;
     }
-    const { id } = anyCardWasUpdated;
-    console.log('a card was updated', id);
+    const { card, eventType } = anyCardWasUpdated;
+    console.log('a card was updated', card.slug, eventType);
   },
 });
 ```
@@ -1016,7 +1018,7 @@ cable.subscribe('currentUserWasUpdated { slug nickname }', {
 
 ```
 
-This example can be found in [examples/subcribeCurrentUserUpdates.js](./examples/subscribeCurrentUserUpdates.js) which can be run with the following environment parameters:
+This example can be found in [examples/subscribeCurrentUserUpdates.js](./examples/subscribeCurrentUserUpdates.js) which can be run with the following environment parameters:
 
 * `JWT_TOKEN`
 * `JWT_AUD`
@@ -1042,9 +1044,9 @@ subscription {
     senderSide {
       amounts {
         wei
-        eur
-        usd
-        gbp
+        eurCents
+        usdCents
+        gbpCents
       }
       anyCards {
         assetId
@@ -1055,9 +1057,9 @@ subscription {
     receiverSide {
       amounts {
         wei
-        eur
-        usd
-        gbp
+        eurCents
+        usdCents
+        gbpCents
       }
       anyCards {
         assetId
@@ -1078,28 +1080,24 @@ subscription {
     bestBid {
       amounts {
         wei
-        eur
-        usd
-        gbp
+        eurCents
+        usdCents
+        gbpCents
       }
-      bidder {
-        ... on User {
-          slug
-        }
+      userBidder {
+        slug
       }
     }
     bids {
       nodes {
         amounts {
           wei
-          eur
-          usd
-          gbp
+          eurCents
+          usdCents
+          gbpCents
         }
-        bidder {
-          ... on User {
-            slug
-          }
+        userBidder {
+          slug
         }
       }
     }
@@ -1129,7 +1127,7 @@ w_socket = 'wss://ws.sorare.com/cable'
 identifier = json.dumps({"channel": "GraphqlChannel"})
 
 subscription_query = {
-  "query": "subscription onAnyCardUpdated { aCardWasUpdated { slug } }",
+  "query": "subscription onAnyCardUpdated { anyCardWasUpdated { card { slug } eventType } }",
   "variables": {},
   "operationName": "onAnyCardUpdated",
   "action": "execute"
