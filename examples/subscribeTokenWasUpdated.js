@@ -22,9 +22,9 @@ const tokenOfferWasUpdated = `tokenOfferWasUpdated {
   senderSide {
     amounts {
       wei
-      eur
-      usd
-      gbp
+      eurCents
+      usdCents
+      gbpCents
     }
     anyCards {
       assetId
@@ -33,9 +33,9 @@ const tokenOfferWasUpdated = `tokenOfferWasUpdated {
   receiverSide {
     amounts {
       wei
-      eur
-      usd
-      gbp
+      eurCents
+      usdCents
+      gbpCents
     }
     anyCards {
       assetId
@@ -49,28 +49,24 @@ const tokenAuctionWasUpdated = `tokenAuctionWasUpdated {
   bestBid {
     amounts {
       wei
-      eur
-      usd
-      gbp
+      eurCents
+      usdCents
+      gbpCents
     }
-    bidder {
-      ... on User {
-        slug
-      }
+    userBidder {
+      slug
     }
   }
   bids {
     nodes {
       amounts {
         wei
-        eur
-        usd
-        gbp
+        eurCents
+        usdCents
+        gbpCents
       }
-      bidder {
-        ... on User {
-          slug
-        }
+      userBidder {
+        slug
       }
     }
   }

@@ -6,7 +6,7 @@ w_socket = 'wss://ws.sorare.com/cable'
 identifier = json.dumps({"channel": "GraphqlChannel"})
 
 subscription_query = {
-  "query": "subscription { anyCardWasUpdated { slug } }",
+  "query": "subscription { anyCardWasUpdated { card { slug } eventType } }",
   "variables": {},
   "action": "execute"
 }

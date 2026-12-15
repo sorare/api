@@ -1,7 +1,7 @@
 const { gql } = require('graphql-request');
 const { signAuthorizationRequest } = require('@sorare/crypto');
 
-export const authorizationRequestFragment = gql`
+const authorizationRequestFragment = gql`
   fragment AuthorizationRequestFragment on AuthorizationRequest {
     fingerprint
     request {
@@ -38,7 +38,7 @@ export const authorizationRequestFragment = gql`
       }
       ... on MangopayWalletTransferAuthorizationRequest {
         nonce
-        amount
+        fiatAmount: amount
         currency
         operationHash
         mangopayWalletId
@@ -47,8 +47,20 @@ export const authorizationRequestFragment = gql`
   }
 `;
 
+// `amount` is aliased to `fiatAmount` in the fragment because it is an Int on
+// Mangopay requests and a CryptocurrencyAmount on StarkEx transfers, and GraphQL
+// rejects a selection where the same field name returns conflicting types.
+const toSignable = authorizationRequest =>
+  authorizationRequest.__typename ===
+  'MangopayWalletTransferAuthorizationRequest'
+    ? { ...authorizationRequest, amount: authorizationRequest.fiatAmount }
+    : authorizationRequest;
+
 const buildApproval = (privateKey, fingerprint, authorizationRequest) => {
-  const signature = signAuthorizationRequest(privateKey, authorizationRequest);
+  const signature = signAuthorizationRequest(
+    privateKey,
+    toSignable(authorizationRequest)
+  );
   if (
     authorizationRequest.__typename == 'StarkexTransferAuthorizationRequest'
   ) {
@@ -89,8 +101,10 @@ const buildApproval = (privateKey, fingerprint, authorizationRequest) => {
   throw new Error('Unknown authorization request type');
 };
 
-export const buildApprovals = authorizations => {
+const buildApprovals = (privateKey, authorizations) => {
   return authorizations.map(authorization =>
     buildApproval(privateKey, authorization.fingerprint, authorization.request)
   );
 };
+
+module.exports = { authorizationRequestFragment, buildApprovals };

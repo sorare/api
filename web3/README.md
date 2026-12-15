@@ -23,7 +23,7 @@ Mints and transfers of Sorare collections can be tracked by monitoring `MintV2` 
 
 Sorare supports payment in ETH and SOL. ETH payments are settled on [Base chain](https://www.base.org/) and Ethereum Layer 2 while SOL payments are settled on [Solana](https://solana.com/).
 
-On Sorare, managers may commit to a future payment for instance when bidding on an Engish auction or when making an offer for another manager's Player Card. In order to support commitments Sorare has deployed a Bank smart contracts on both Base chain and Solana.
+On Sorare, managers may commit to a future payment for instance when bidding on an English auction or when making an offer for another manager's Player Card. In order to support commitments Sorare has deployed a Bank smart contracts on both Base chain and Solana.
 
 The high level API of Bank is fairly simple:
 * `deposit` allows a manager to deposit funds in the Bank under their address
